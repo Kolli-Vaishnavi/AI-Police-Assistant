@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+client/node_modules/
+
+# Environment variables
+.env
+
+# Build outputs
+dist/
+build/
+client/dist/
+.vite/
+
+# Logs
+*.log
+
+# Uploads
+uploads/
+
+# OS / Editor
+.DS_Store
+.vscode/

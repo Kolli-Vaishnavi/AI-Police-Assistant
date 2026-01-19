@@ -1,0 +1,323 @@
+erDiagram
+    stations ||--o{ users : "employs"
+    stations ||--o{ cases : "handles"
+    stations ||--o{ firs : "registers"
+    stations ||--o{ vehicles : "owns"
+    stations ||--o{ units : "has"
+    
+    users ||--o{ sessions : "has"
+    users ||--o{ cases : "creates"
+    users ||--o{ case_assignments : "assigned_to"
+    users ||--o{ case_logs : "logs"
+    users ||--o{ firs : "files"
+    users ||--o{ arrests : "makes"
+    users ||--o{ evidence : "collects"
+    users ||--o{ evidence_logs : "handles"
+    users ||--o{ dispatches : "dispatches"
+    users ||--o{ notifications : "receives"
+    users ||--o{ audit_logs : "performs"
+    users ||--o{ officer_availability : "schedules"
+    
+    cases ||--o{ case_assignments : "has"
+    cases ||--o{ case_logs : "tracks"
+    cases ||--o{ firs : "linked_to"
+    cases ||--o{ person_roles : "involves"
+    cases ||--o{ arrests : "results_in"
+    cases ||--o{ evidence : "contains"
+    
+    firs ||--o{ fir_attachments : "has"
+    
+    persons ||--o{ person_roles : "plays"
+    persons ||--o{ arrests : "arrested"
+    
+    arrests ||--o{ charges : "has"
+    
+    evidence ||--o{ evidence_logs : "tracked_by"
+    
+    units ||--o{ dispatches : "assigned_to"
+    vehicles ||--o{ dispatches : "used_in"
+    
+    stations {
+        int id PK
+        string name
+        string code UK
+        string address
+        string city
+        string state
+        string phone
+        string email
+        text jurisdiction_area
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    users {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        string role
+        int station_id FK
+        string badge_number UK
+        string rank
+        string phone
+        boolean is_active
+        timestamp last_login
+        string password_reset_token
+        timestamp password_reset_expires
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    sessions {
+        int id PK
+        int user_id FK
+        string token UK
+        string refresh_token
+        string ip_address
+        text user_agent
+        timestamp expires_at
+        timestamp created_at
+    }
+    
+    cases {
+        int id PK
+        string case_number UK
+        string title
+        text description
+        string status
+        string priority
+        string category
+        int station_id FK
+        int created_by FK
+        int closed_by FK
+        timestamp incident_date
+        text incident_location
+        timestamp created_at
+        timestamp updated_at
+        timestamp closed_at
+    }
+    
+    case_assignments {
+        int id PK
+        int case_id FK
+        int user_id FK
+        int assigned_by FK
+        timestamp assigned_at
+        string role_in_case
+        boolean is_active
+    }
+    
+    case_logs {
+        int id PK
+        int case_id FK
+        int user_id FK
+        string action
+        text description
+        text old_value
+        text new_value
+        timestamp created_at
+    }
+    
+    firs {
+        int id PK
+        string fir_number UK
+        int case_id FK
+        int station_id FK
+        int filed_by FK
+        string complainant_name
+        string complainant_phone
+        text complainant_address
+        text incident_description
+        timestamp incident_date
+        text incident_location
+        string status
+        text sections_applied
+        boolean ai_generated
+        text transcription_text
+        text document_content
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    fir_attachments {
+        int id PK
+        int fir_id FK
+        string file_name
+        string file_path
+        string file_type
+        int file_size
+        int uploaded_by FK
+        timestamp uploaded_at
+    }
+    
+    persons {
+        int id PK
+        string name
+        string alias
+        int age
+        string gender
+        string phone
+        text address
+        text identification_marks
+        string photo_url
+        boolean is_sensitive
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    person_roles {
+        int id PK
+        int person_id FK
+        int case_id FK
+        string role
+        text notes
+        int added_by FK
+        timestamp created_at
+    }
+    
+    arrests {
+        int id PK
+        string arrest_number UK
+        int person_id FK
+        int case_id FK
+        int arrested_by FK
+        timestamp arrest_date
+        text arrest_location
+        string custody_status
+        timestamp release_date
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    charges {
+        int id PK
+        int arrest_id FK
+        string section
+        text description
+        string charge_type
+        timestamp created_at
+    }
+    
+    evidence {
+        int id PK
+        string evidence_number UK
+        int case_id FK
+        text description
+        string type
+        string location
+        string status
+        int collected_by FK
+        timestamp collected_date
+        string storage_location
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    evidence_logs {
+        int id PK
+        int evidence_id FK
+        int user_id FK
+        string action
+        string from_location
+        string to_location
+        text notes
+        timestamp created_at
+    }
+    
+    vehicles {
+        int id PK
+        string vehicle_number UK
+        string vehicle_type
+        string model
+        int station_id FK
+        string status
+        date last_service_date
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    units {
+        int id PK
+        string unit_name
+        string unit_type
+        int station_id FK
+        boolean is_active
+        timestamp created_at
+    }
+    
+    dispatches {
+        int id PK
+        string dispatch_number UK
+        string incident_type
+        text incident_description
+        text incident_location
+        string priority
+        string status
+        int assigned_unit_id FK
+        int assigned_vehicle_id FK
+        int assigned_officer_id FK
+        int dispatcher_id FK
+        timestamp dispatch_time
+        timestamp arrival_time
+        timestamp resolution_time
+        int response_time_minutes
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    notifications {
+        int id PK
+        int user_id FK
+        string title
+        text message
+        string type
+        string related_entity_type
+        int related_entity_id
+        boolean is_read
+        timestamp read_at
+        timestamp created_at
+    }
+    
+    audit_logs {
+        int id PK
+        int user_id FK
+        string action
+        string entity_type
+        int entity_id
+        string ip_address
+        text user_agent
+        jsonb details
+        string severity
+        timestamp created_at
+    }
+    
+    officer_availability {
+        int id PK
+        int user_id FK
+        date date
+        string shift
+        string status
+        text notes
+        timestamp created_at
+    }
+    
+    vehicle_registry {
+        int id PK
+        string number_plate UK
+        string owner_name
+        string owner_phone
+        text owner_address
+        string vehicle_make
+        string vehicle_model
+        string vehicle_color
+        string status
+        date registration_date
+        text notes
+        timestamp created_at
+        timestamp updated_at
+    }
